@@ -1,0 +1,35 @@
+version: "3.9"
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: task_manager_root_password
+      MYSQL_DATABASE: task_manager_DB
+      MYSQL_USER: TASK_MANAGER_API_USER
+      MYSQL_PASSWORD: task_manager_api_password
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql 
+    networks:
+      - task_manager_api_network
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: mysql
+      PMA_USER: TASK_MANAGER_API_USER
+      PMA_PASSWORD: task_manager_api_password
+      PMA_PORT: 3306
+    ports:
+      - "8080:80"
+    depends_on:
+      - mysql
+    networks:
+      - task_manager_api_network
+volumes:
+  mysql_data:
+networks:
+  task_manager_api_network:
+    driver: bridge
